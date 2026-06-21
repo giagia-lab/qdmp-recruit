@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>千岛小程序首期开发者招募</title>
+<style>
+  :root {
+    --bg: #FFFAF0;
+    --ink: #1A1A2E;
+    --ink-2: #3C3C4E;
+    --ink-3: #7A7A88;
+    --line: #EDE6D2;
+    --purple: #6F5CFF;
+    --purple-deep: #5544D9;
+    --purple-soft: #EFEAFF;
+    --yellow: #FFD93D;
+    --card: #FFFFFF;
+
+    /* STRICT 3-TIER FONT SYSTEM */
+    --fs-L: 56px;   /* hero title only */
+    --fs-M: 24px;   /* all mid-content: subtitle, lede, sections, dates, labels, CTA */
+    --fs-S: 14px;   /* details: week, sub, badges, links, footer */
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    color: var(--ink);
+    font-family: "PingFang SC", "Source Han Sans SC", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "tnum" on, "lnum" on;
+    background: var(--bg);
+  }
+  .page {
+    width: 1080px;
+    position: relative;
+    padding: 0 0 56px;
+    background:
+      radial-gradient(700px 500px at 8% 220px, rgba(255, 217, 61, 0.18) 0%, transparent 65%),
+      radial-gradient(600px 450px at 95% 480px, rgba(111, 92, 255, 0.08) 0%, transparent 65%),
+      var(--bg);
+    overflow: hidden;
+  }
+
+  /* Tape decoration */
+  .tape {
+    height: 28px;
+    background-image:
+      linear-gradient(45deg, var(--ink) 25%, transparent 25%),
+      linear-gradient(-45deg, var(--ink) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, var(--ink) 75%),
+      linear-gradient(-45deg, transparent 75%, var(--ink) 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    background-color: var(--yellow);
+  }
+
+  .inner { padding: 0 64px; position: relative; }
+
+  /* Floating sticker */
+  .sticker-circle {
+    position: absolute;
+    width: 100px; height: 100px;
+    background: var(--yellow);
+    border: 3px dashed var(--ink);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    transform: rotate(-10deg);
+    font-weight: 800;
+    color: var(--ink);
+    font-size: var(--fs-S);
+    line-height: 1.25;
+    text-align: center;
+    z-index: 5;
+  }
+
+  /* HERO */
+  .hero { padding-top: 56px; position: relative; }
+  .badge-row {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 24px;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px;
+    font-size: var(--fs-S);
+    font-weight: 800;
+    color: #fff;
+    background: var(--ink);
+    border-radius: 6px;
+    letter-spacing: 0.06em;
+  }
+  .badge.purple { background: var(--purple); }
+  .badge.outline {
+    background: var(--card);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    transform: rotate(-2deg);
+  }
+  h1.title {
+    font-size: var(--fs-L);
+    line-height: 1.05;
+    font-weight: 900;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  h1.title .highlight {
+    display: inline-block;
+    padding: 0 14px 4px;
+    margin: 0 0 -4px;
+    background: var(--yellow);
+    color: var(--ink);
+    transform: rotate(-2deg);
+    box-shadow: 6px 6px 0 var(--ink);
+    border: 3px solid var(--ink);
+    line-height: 1.05;
+  }
+  .subtitle {
+    margin-top: 18px;
+    font-size: var(--fs-M);
+    font-weight: 800;
+    color: var(--purple-deep);
+    letter-spacing: -0.005em;
+  }
+  .lede {
+    margin-top: 24px;
+    font-size: var(--fs-M);
+    line-height: 1.55;
+    color: var(--ink);
+    max-width: 880px;
+    font-weight: 500;
+  }
+  .lede strong {
+    color: var(--ink);
+    font-weight: 800;
+    background: var(--yellow);
+    padding: 0 6px;
+  }
+
+  /* PERKS — white cards + one yellow highlight */
+  .perks {
+    margin-top: 32px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 12px;
+  }
+  .perk {
+    padding: 20px 16px;
+    background: var(--card);
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    text-align: center;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .perk .ic {
+    font-size: 28px;
+    line-height: 1;
+    margin-bottom: 10px;
+    display: block;
+  }
+  .perk .t {
+    font-size: var(--fs-M);
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+  .perk .s {
+    margin-top: 4px;
+    font-size: var(--fs-S);
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+  .perk.hot { background: var(--yellow); }
+
+  /* SECTION HEAD */
+  .section { margin-top: 52px; position: relative; }
+  .section-head {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 24px;
+  }
+  .section-head .num {
+    width: 40px; height: 40px;
+    background: var(--purple);
+    color: #fff;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: var(--fs-M);
+    font-weight: 900;
+    border: 3px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .section-head h2 {
+    font-size: var(--fs-M);
+    font-weight: 900;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .section-head h2 .deco {
+    display: inline-block;
+    background: var(--yellow);
+    padding: 0 8px;
+    transform: rotate(-1deg);
+    box-shadow: 3px 3px 0 var(--ink);
+    border: 2px solid var(--ink);
+    line-height: 1;
+  }
+  .section-head .meta {
+    margin-left: auto;
+    font-size: var(--fs-S);
+    color: var(--ink);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    padding: 6px 12px;
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 7px;
+  }
+
+  /* TIMELINE — white cards, key 2 are purple */
+  .stickers {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+  }
+  .stk {
+    padding: 20px 12px 18px;
+    background: var(--card);
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+    box-shadow: 5px 5px 0 var(--ink);
+    text-align: center;
+    position: relative;
+  }
+  .stk:nth-child(1) { transform: rotate(-1.2deg); }
+  .stk:nth-child(2) { transform: rotate(0.6deg); }
+  .stk:nth-child(3) { transform: rotate(-0.8deg); }
+  .stk:nth-child(4) { transform: rotate(1.2deg); }
+  .stk:nth-child(5) { transform: rotate(-0.4deg); }
+  .stk .stk-week {
+    font-size: var(--fs-S);
+    color: var(--ink-2);
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: 0.06em;
+  }
+  .stk .stk-date {
+    font-size: var(--fs-M);
+    font-weight: 900;
+    line-height: 1;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 10px;
+  }
+  .stk .stk-label {
+    font-size: var(--fs-M);
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+  /* Key nodes — purple */
+  .stk.key {
+    background: var(--purple);
+  }
+  .stk.key .stk-date,
+  .stk.key .stk-label { color: #fff; }
+  .stk.key .stk-week { color: rgba(255,255,255,0.85); }
+  .stk .stk-tag {
+    position: absolute;
+    top: -12px; right: -8px;
+    padding: 5px 10px;
+    background: var(--yellow);
+    color: var(--ink);
+    font-size: var(--fs-S);
+    font-weight: 900;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    transform: rotate(6deg);
+    box-shadow: 2px 2px 0 var(--ink);
+    white-space: nowrap;
+  }
+
+  .axis-note {
+    margin-top: 26px;
+    padding: 16px 22px;
+    background: var(--card);
+    border: 2px dashed var(--ink);
+    border-radius: 12px;
+    font-size: var(--fs-S);
+    color: var(--ink-2);
+    line-height: 1.55;
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 20px;
+  }
+  .axis-note .text strong {
+    color: var(--ink);
+    font-weight: 800;
+    background: var(--yellow);
+    padding: 0 5px;
+  }
+  .axis-note .alarm {
+    flex: 0 0 auto;
+    padding: 8px 14px;
+    background: var(--purple);
+    color: #fff;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    font-size: var(--fs-S);
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  /* CTA */
+  .cta {
+    margin-top: 48px;
+    background: var(--purple);
+    border: 3px solid var(--ink);
+    border-radius: 22px;
+    padding: 32px 36px;
+    display: grid; grid-template-columns: 1fr 240px;
+    gap: 28px; align-items: center;
+    color: #fff;
+    position: relative;
+    box-shadow: 6px 6px 0 var(--ink);
+    overflow: hidden;
+  }
+  .cta::before {
+    content: "";
+    position: absolute;
+    width: 160px; height: 160px;
+    background: var(--yellow);
+    border-radius: 50%;
+    top: -60px; left: -50px;
+    opacity: 0.22;
+    pointer-events: none;
+  }
+  .cta .lhs { position: relative; z-index: 1; }
+  .cta .lhs .kicker {
+    display: inline-block;
+    padding: 5px 12px;
+    background: var(--yellow);
+    color: var(--ink);
+    border-radius: 6px;
+    font-size: var(--fs-S);
+    font-weight: 900;
+    margin-bottom: 14px;
+    border: 2px solid var(--ink);
+    transform: rotate(-2deg);
+  }
+  .cta .lhs h3 {
+    font-size: var(--fs-M);
+    font-weight: 900;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+  .cta .lhs h3 .u {
+    background: var(--yellow);
+    color: var(--ink);
+    padding: 0 8px;
+    display: inline-block;
+    transform: rotate(-1deg);
+    box-shadow: 3px 3px 0 var(--ink);
+    border: 2px solid var(--ink);
+    line-height: 1.1;
+  }
+  .cta .lhs p {
+    margin-top: 14px;
+    font-size: var(--fs-S);
+    line-height: 1.6;
+    color: rgba(255,255,255,0.96);
+    max-width: 520px;
+    font-weight: 500;
+  }
+  .cta .lhs p strong {
+    color: var(--yellow); font-weight: 800;
+  }
+  .cta .rhs {
+    position: relative; z-index: 1;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .qr {
+    width: 240px; height: 240px;
+    background: var(--card);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    padding: 12px;
+    border: 3px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .qr img { width: 100%; height: 100%; object-fit: contain; }
+  .qr-caption {
+    font-size: var(--fs-S);
+    color: #fff; text-align: center; line-height: 1.4;
+    font-weight: 700;
+  }
+
+  /* LINKS */
+  .links {
+    margin-top: 28px;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .link-card {
+    padding: 20px 24px;
+    background: var(--card);
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    display: flex; flex-direction: column; gap: 6px;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .link-card .lbl {
+    font-size: var(--fs-S);
+    color: var(--ink-2);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .link-card .lbl .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--purple);
+  }
+  .link-card .val {
+    font-size: var(--fs-M);
+    color: var(--ink);
+    font-weight: 700;
+    word-break: break-all;
+    line-height: 1.35;
+  }
+  .link-card.doc { background: var(--yellow); }
+  .link-card.doc .lbl .dot { background: var(--ink); }
+
+  /* FOOTER */
+  .footer {
+    margin-top: 32px;
+    padding: 18px 0 0;
+    border-top: 2px dashed var(--ink);
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: var(--fs-S);
+    color: var(--ink-2);
+    font-weight: 700;
+  }
+  .footer .brand {
+    display: flex; align-items: center; gap: 10px;
+    color: var(--ink);
+  }
+  .footer .brand .mark {
+    width: 22px; height: 22px;
+    background: var(--purple);
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    transform: rotate(-6deg);
+  }
+
+  .tape-bottom {
+    margin-top: 24px;
+    height: 14px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--ink) 0 18px,
+      transparent 18px 36px
+    );
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="tape"></div>
+
+  <div class="inner">
+
+    <div class="sticker-circle" style="top: 64px; right: 36px;">
+      首期<br>限定<br>定向邀请
+    </div>
+
+    <!-- HERO -->
+    <div class="hero">
+      <div class="badge-row">
+        <span class="badge purple">🚀 QDMP</span>
+        <span class="badge outline">FIRST!</span>
+      </div>
+      <h1 class="title">
+        开发者<br>
+        <span class="highlight">招募啦</span>
+      </h1>
+      <div class="subtitle">千岛小程序 · 首期定向邀请</div>
+      <p class="lede">
+        每个名额都是定向邀请。我们一起走完
+        <strong>开发 → 上线 → 看数据</strong>
+        一个完整循环，把"那个圈子里早就该有的工具"做出来。
+      </p>
+
+      <!-- PERKS -->
+      <div class="perks">
+        <div class="perk">
+          <span class="ic">🛠</span>
+          <div class="t">官方 SDK</div>
+          <div class="s">Open API</div>
+        </div>
+        <div class="perk">
+          <span class="ic">⚡</span>
+          <div class="t">AI Coding</div>
+          <div class="s">启动金</div>
+        </div>
+        <div class="perk">
+          <span class="ic">📈</span>
+          <div class="t">站内流量位</div>
+          <div class="s">官方推送</div>
+        </div>
+        <div class="perk hot">
+          <span class="ic">💰</span>
+          <div class="t">最高 ¥3,950</div>
+          <div class="s">+ 周边 + 认证</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TIMELINE -->
+    <div class="section">
+      <div class="section-head">
+        <div class="num">1</div>
+        <h2>时间<span class="deco">节奏</span></h2>
+        <span class="meta">2026.5 — 2026.6</span>
+      </div>
+
+      <div class="stickers">
+        <div class="stk key">
+          <div class="stk-week">第 1 周</div>
+          <div class="stk-date">5.24</div>
+          <div class="stk-label">开发者入驻</div>
+          <div class="stk-tag">关门</div>
+        </div>
+        <div class="stk">
+          <div class="stk-week">第 2 周</div>
+          <div class="stk-date">5.31</div>
+          <div class="stk-label">全员开发中</div>
+        </div>
+        <div class="stk key">
+          <div class="stk-week">第 3 周</div>
+          <div class="stk-date">6.07</div>
+          <div class="stk-label">完成小程序主体</div>
+          <div class="stk-tag">提审截止</div>
+        </div>
+        <div class="stk">
+          <div class="stk-week">第 4 周</div>
+          <div class="stk-date">6.14</div>
+          <div class="stk-label">全员上线</div>
+        </div>
+        <div class="stk">
+          <div class="stk-week">收口周</div>
+          <div class="stk-date">6.21</div>
+          <div class="stk-label">激励结算</div>
+        </div>
+      </div>
+
+      <div class="axis-note">
+        <div class="text">
+          早入驻者最多有 <strong>4 周开发时间</strong>，越早确认越宽裕。成长礼按任意 7 日滚动最高值计算。
+        </div>
+        <div class="alarm">5.24 报名截止</div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta">
+      <div class="lhs">
+        <span class="kicker">立即报名</span>
+        <h3>扫码<span class="u">即报</span><br>当天入驻</h3>
+        <p>
+          审核通过后 24h 内会有人和你做一次 15 分钟沟通，确认方向后即刻入驻，当天可领起步礼。
+        </p>
+      </div>
+      <div class="rhs">
+        <div class="qr"><img src="qr_code.png" alt="报名表二维码"></div>
+        <div class="qr-caption">扫码报名 · 首期开发者</div>
+      </div>
+    </div>
+
+    <!-- LINKS -->
+    <div class="links">
+      <div class="link-card doc">
+        <span class="lbl"><span class="dot"></span>完整说明文档</span>
+        <span class="val">echotech.feishu.cn/docx/WqkCdQ8CZoQMOmxBTvkcVvm3neo</span>
+      </div>
+      <div class="link-card">
+        <span class="lbl"><span class="dot"></span>联系邮箱</span>
+        <span class="val">wuliyang_z@echo.tech</span>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+      <div class="brand">
+        <div class="mark"></div>
+        <span>千岛小程序团队 · QDMP</span>
+      </div>
+      <span>2026.05 · 首期招募</span>
+    </div>
+
+  </div>
+
+  <div class="tape-bottom"></div>
+
+</div>
+</body>
+</html>
